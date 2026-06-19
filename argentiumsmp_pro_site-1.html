@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARGENTIUMsmp — Minecraft SMP</title>
+  <style>
+    :root {
+      --bg: #070b16;
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel2: rgba(30, 41, 59, 0.68);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --gold: #facc15;
+      --gold2: #f59e0b;
+      --line: rgba(255,255,255,.14);
+      --green: #22c55e;
+    }
+
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(250,204,21,.18), transparent 28%),
+        radial-gradient(circle at 85% 10%, rgba(34,197,94,.13), transparent 30%),
+        linear-gradient(180deg, #111827 0%, var(--bg) 58%, #020617 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent);
+      pointer-events: none;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 7%;
+      background: rgba(2, 6, 23, .72);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: .5px;
+    }
+
+    .cube {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold), #fff7ad 45%, var(--gold2));
+      box-shadow: 0 0 28px rgba(250,204,21,.45);
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 18px;
+      font-size: 14px;
+    }
+
+    .nav a:hover { color: white; }
+
+    .hero {
+      min-height: 88vh;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 36px;
+      align-items: center;
+      padding: 70px 7%;
+    }
+
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 13px;
+      border: 1px solid rgba(34,197,94,.35);
+      border-radius: 999px;
+      background: rgba(34,197,94,.10);
+      color: #bbf7d0;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 18px var(--green);
+    }
+
+    h1 {
+      margin: 22px 0 14px;
+      font-size: clamp(44px, 7vw, 86px);
+      line-height: .94;
+      letter-spacing: -3px;
+    }
+
+    .gold { color: var(--gold); text-shadow: 0 0 30px rgba(250,204,21,.28); }
+
+    .lead {
+      max-width: 690px;
+      font-size: 20px;
+      line-height: 1.65;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    button, .btn {
+      border: 0;
+      border-radius: 15px;
+      padding: 15px 20px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 15px;
+      transition: .2s;
+    }
+
+    .primary {
+      color: #111827;
+      background: linear-gradient(135deg, var(--gold), #fde68a);
+      box-shadow: 0 12px 34px rgba(250,204,21,.22);
+    }
+
+    .secondary {
+      color: white;
+      background: rgba(255,255,255,.09);
+      border: 1px solid var(--line);
+    }
+
+    button:hover, .btn:hover { transform: translateY(-2px); }
+
+    .server-card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: 28px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.45);
+      overflow: hidden;
+    }
+
+    .server-card::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(250,204,21,.16);
+      right: -90px;
+      top: -100px;
+      filter: blur(8px);
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      min-height: 300px;
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.02)),
+        url("data:image/svg+xml,%3Csvg width='220' height='220' viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23facc15' fill-opacity='.10'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='80' y='20' width='40' height='40'/%3E%3Crect x='140' y='20' width='40' height='40'/%3E%3Crect x='20' y='80' width='40' height='40'/%3E%3Crect x='80' y='80' width='40' height='40'/%3E%3Crect x='140' y='80' width='40' height='40'/%3E%3Crect x='20' y='140' width='40' height='40'/%3E%3Crect x='80' y='140' width='40' height='40'/%3E%3Crect x='140' y='140' width='40' height='40'/%3E%3C/g%3E%3C/svg%3E");
+      border: 1px solid var(--line);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .ip {
+      background: rgba(2,6,23,.78);
+      border: 1px solid rgba(250,204,21,.35);
+      padding: 16px;
+      border-radius: 16px;
+      font-family: Consolas, monospace;
+      font-size: 18px;
+      word-break: break-all;
+      color: #fde68a;
+      margin-top: 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat {
+      background: rgba(255,255,255,.07);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 15px;
+    }
+
+    .stat b { display: block; font-size: 22px; color: white; }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    section {
+      padding: 70px 7%;
+    }
+
+    .section-title {
+      font-size: clamp(30px, 4vw, 48px);
+      margin: 0 0 14px;
+      letter-spacing: -1.5px;
+    }
+
+    .section-text {
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.7;
+      font-size: 18px;
+      margin-bottom: 28px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      min-height: 190px;
+      box-shadow: 0 16px 50px rgba(0,0,0,.18);
+    }
+
+    .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(250,204,21,.13);
+      border: 1px solid rgba(250,204,21,.22);
+      font-size: 23px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 { margin: 0 0 10px; font-size: 21px; }
+    .card p { color: var(--muted); line-height: 1.6; margin: 0; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      counter-reset: step;
+    }
+
+    .step {
+      counter-increment: step;
+      background: rgba(15,23,42,.75);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .step::before {
+      content: counter(step);
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--gold);
+      color: #111827;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .rule {
+      background: rgba(255,255,255,.07);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 17px 18px;
+      color: var(--muted);
+    }
+
+    .cta {
+      margin: 70px 7%;
+      padding: 38px;
+      border-radius: 30px;
+      border: 1px solid rgba(250,204,21,.28);
+      background:
+        linear-gradient(135deg, rgba(250,204,21,.18), rgba(15,23,42,.75)),
+        rgba(15,23,42,.8);
+      text-align: center;
+    }
+
+    .cta h2 { font-size: clamp(30px, 4vw, 48px); margin: 0 0 12px; }
+    .cta p { color: var(--muted); font-size: 18px; }
+
+    footer {
+      padding: 28px 7%;
+      color: #94a3b8;
+      border-top: 1px solid var(--line);
+      background: rgba(2,6,23,.75);
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 45px; }
+      .cards, .steps, .rules { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .nav { padding: 14px 5%; }
+      .nav-links { display: none; }
+      section, .hero { padding-left: 5%; padding-right: 5%; }
+      h1 { letter-spacing: -1.5px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="logo"><div class="cube"></div> ARGENTIUMsmp</div>
+    <div class="nav-links">
+      <a href="#about">О сервере</a>
+      <a href="#join">Как зайти</a>
+      <a href="#rules">Правила</a>
+    </div>
+  </nav>
+
+  <main class="hero">
+    <div>
+      <div class="badge"><span class="dot"></span> Minecraft Java 1.21.1</div>
+      <h1>Твой новый <span class="gold">SMP</span><br>сервер</h1>
+      <p class="lead">
+        ARGENTIUMsmp — ламповый сервер для выживания, строительства, торговли,
+        приключений и игры с друзьями. Заходи, развивай базу, создавай свою историю
+        и становись частью нашего мира.
+      </p>
+      <div class="actions">
+        <button class="primary" onclick="copyIp()">Скопировать IP</button>
+        <a class="btn secondary" href="#join">Как подключиться</a>
+      </div>
+    </div>
+
+    <div class="server-card">
+      <div class="screen">
+        <h2 style="margin:0;">Адрес сервера</h2>
+        <div class="ip" id="serverIp">ARGENTIUMsmp.aternos.me:55789</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>1.21.1</b><span>Версия</span></div>
+        <div class="stat"><b>Java</b><span>Платформа</span></div>
+        <div class="stat"><b>SMP</b><span>Режим</span></div>
+      </div>
+    </div>
+  </main>
+
+  <section id="about">
+    <h2 class="section-title">Что есть на сервере</h2>
+    <p class="section-text">
+      Сервер сделан для нормальной игры без хаоса: можно строить дом, копать ресурсы,
+      играть с друзьями, развивать территорию и участвовать в жизни сервера.
+    </p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="icon">⛏️</div>
+        <h3>Выживание</h3>
+        <p>Классический Minecraft SMP: ресурсы, базы, фермы, шахты и развитие с нуля.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🏰</div>
+        <h3>Постройки</h3>
+        <p>Строй дома, базы, магазины, арены и красивые места для всего сервера.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🛡️</div>
+        <h3>Порядок</h3>
+        <p>Правила против грифа, читов и токсичности, чтобы всем было приятно играть.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="join">
+    <h2 class="section-title">Как зайти</h2>
+    <p class="section-text">Подключение занимает меньше минуты.</p>
+
+    <div class="steps">
+      <div class="step"><b>Открой Minecraft Java</b><br>Нужна версия 1.21.1.</div>
+      <div class="step"><b>Зайди в Multiplayer</b><br>Нажми “Добавить сервер”.</div>
+      <div class="step"><b>Вставь IP</b><br>ARGENTIUMsmp.aternos.me:55789</div>
+      <div class="step"><b>Играй</b><br>Заходи и начинай выживание.</div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <h2 class="section-title">Правила</h2>
+    <p class="section-text">Коротко: играем честно, не мешаем другим и не ломаем чужое.</p>
+
+    <div class="rules">
+      <div class="rule">Не гриферить и не воровать чужие ресурсы.</div>
+      <div class="rule">Не использовать читы, x-ray, автокликеры и запрещённые баги.</div>
+      <div class="rule">Не оскорблять игроков и не спамить в чате.</div>
+      <div class="rule">Не ломать спавн, дороги и общие постройки.</div>
+      <div class="rule">Не мешать ивентам и чужим проектам.</div>
+      <div class="rule">Администрация может выдать наказание за нарушение правил.</div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>Готов зайти?</h2>
+    <p>Скопируй адрес сервера и добавь его в Minecraft Java.</p>
+    <button class="primary" onclick="copyIp()">Скопировать ARGENTIUMsmp IP</button>
+  </div>
+
+  <footer>
+    <span>ARGENTIUMsmp © 2026</span>
+    <span>Minecraft Java 1.21.1</span>
+  </footer>
+
+  <script>
+    function copyIp() {
+      const ip = document.getElementById("serverIp").innerText;
+      navigator.clipboard.writeText(ip).then(() => {
+        alert("IP скопирован: " + ip);
+      }).catch(() => {
+        prompt("Скопируй IP:", ip);
+      });
+    }
+  </script>
+</body>
+</html>
